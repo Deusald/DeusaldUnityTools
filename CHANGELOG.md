@@ -9,6 +9,12 @@ release a version without one.
 
 ## [Unreleased]
 
+### Added
+
+- **Camera Shake** (`com.deusald.deusaldunitytools.camerashake`): a component that shakes its transform with
+  `CameraShakeSettings` assets (layered Perlin noise per axis, a falloff curve, speed, strength and duration), with
+  light, medium and heavy presets and optional unscaled time.
+
 ## [4.2.0] - 2026-12-01
 
 ### Added

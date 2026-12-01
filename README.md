@@ -1,9 +1,10 @@
 # DeusaldUnityTools
 
 DeusaldUnityTools is a set of small, independent Unity modules: a tweening engine, extension methods, an object pool,
-pooled audio playback, staged loading of game contexts, sprite atlases loaded with Addressables, game options,
-encrypted player prefs, native Android/iOS tools (share, store pages, haptics, Game Center auth), inspector attributes
-and editor tools, including one that keeps Asset Store and OpenUPM packages locally in the `Packages` folder.
+pooled audio playback, staged loading of game contexts, sprite atlases loaded with Addressables, game options, camera
+shake, encrypted player prefs, native Android/iOS tools (share, store pages, haptics, Game Center auth), inspector
+attributes and editor tools, including one that keeps Asset Store and OpenUPM packages locally in the `Packages`
+folder.
 
 Every module is its own UPM package with its own assembly, so you install only what you need. All modules use the
 single `DeusaldUnityTools` namespace.
@@ -19,6 +20,7 @@ What changed in each release is in [CHANGELOG.md](CHANGELOG.md).
 - [Loading](#loading)
 - [Sprites](#sprites)
 - [Game Options](#game-options)
+- [Camera Shake](#camera-shake)
 - [Secure Player Prefs](#secure-player-prefs)
 - [Mobile](#mobile): [Android Tools](#android-tools) · [iOS Tools](#ios-tools) · [Haptic](#haptic) · [Game Center Auth](#game-center-auth)
 - [Fps Counter](#fps-counter)
@@ -52,8 +54,8 @@ Add the OpenUPM scoped registry once, then add the meta-package or just the modu
   }
 ],
 "dependencies": {
-  "com.deusald.deusaldunitytools.tweens": "4.2.0",
-  "com.deusald.deusaldunitytools.extensions": "4.2.0"
+  "com.deusald.deusaldunitytools.tweens": "4.3.0",
+  "com.deusald.deusaldunitytools.extensions": "4.3.0"
 }
 ```
 
@@ -90,6 +92,7 @@ UniTask yourself before a module that needs it.
 | `com.deusald.deusaldunitytools.loading`           | `DeusaldUnityTools.Loading`                 | [Staged loading of your game contexts](#loading) (needs UniTask)          |
 | `com.deusald.deusaldunitytools.sprites`           | `DeusaldUnityTools.Sprites`                 | [Sprite atlases via Addressables](#sprites) (needs UniTask, Addressables) |
 | `com.deusald.deusaldunitytools.options`           | `DeusaldUnityTools.Options` (+ `.Editor`)   | [Game options with a generated manager](#game-options) (needs UniTask)    |
+| `com.deusald.deusaldunitytools.camerashake`       | `DeusaldUnityTools.CameraShake`             | [Camera shake with noise presets](#camera-shake)                          |
 | `com.deusald.deusaldunitytools.secureplayerprefs` | `DeusaldUnityTools.SecurePlayerPrefs`       | [Encrypted PlayerPrefs](#secure-player-prefs)                             |
 | `com.deusald.deusaldunitytools.mobile`            | `DeusaldUnityTools.Mobile`                  | [Android/iOS tools, Haptic, Game Center Auth](#mobile) + native plugins   |
 | `com.deusald.deusaldunitytools.fpscounter`        | `DeusaldUnityTools.FpsCounter`              | [Fps Counter](#fps-counter)                                               |
@@ -502,6 +505,44 @@ public class OptionsManager : GeneratedOptionsManager
   other platforms are not loaded, saved or reset.
 - For an options screen: `ResetSectionToDefault`, `ResetAllToDefault`, `TriggerButton`, `Localize`,
   `GetIntOptionValueText` (the value as the option shows it) and `CycleIntOption` (next or previous value, wrapping).
+
+---
+
+## Camera Shake
+
+`com.deusald.deusaldunitytools.camerashake`
+
+Add `CameraShake` to the camera, or to a parent of it if other code moves the camera itself. It shakes the
+transform by offsetting its local position, and the offset is removed and recomputed every `LateUpdate`, so camera
+follow code keeps working while it shakes.
+
+Each shake is a `CameraShakeSettings` asset (**Create > Deusald > Camera Shake Settings**):
+
+| Setting          | Meaning                                                                                           |
+|------------------|---------------------------------------------------------------------------------------------------|
+| `NoiseLayers`    | Perlin noise layers added together, each with its own frequency and amplitude per axis            |
+| `NoiseFalloff`   | Strength over the shake, from its start (time 0) to its end (time 1)                              |
+| `ShakeSpeed`     | Multiplies the frequency of every layer                                                           |
+| `ShakeStrength`  | Multiplies the amplitude of every layer, in units                                                 |
+| `ShakeDuration`  | Length of the shake in seconds                                                                    |
+
+The defaults shake on X and Y only, which suits 2D and orthographic cameras; give Z an amplitude to also push a
+perspective camera back and forth. Assign assets to the component's Light, Medium and Heavy slots and shake by type,
+or pass any settings asset:
+
+```csharp
+[SerializeField] private CameraShake         _CameraShake;
+[SerializeField] private CameraShakeSettings _ExplosionShake;
+
+_CameraShake.Shake(CameraShakeType.Heavy);
+_CameraShake.Shake(_ExplosionShake);
+_CameraShake.StopShake();
+```
+
+A new shake replaces the running one, and every shake starts at a random point of the noise, so repeats don't look
+the same. `IsShaking` tells whether one is running. Turn on **Use Unscaled Time** to keep shaking while
+`Time.timeScale` is 0. In Play Mode, the component's context menu has **Light Shake**, **Medium Shake** and **Heavy
+Shake** to try the presets.
 
 ---
 

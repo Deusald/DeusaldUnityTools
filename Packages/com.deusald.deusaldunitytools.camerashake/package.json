@@ -1,0 +1,17 @@
+{
+  "name": "com.deusald.deusaldunitytools.camerashake",
+  "displayName": "Deusald Unity Tools - Camera Shake",
+  "version": "4.3.0",
+  "description": "Camera shake component driven by Camera Shake Settings assets: layered Perlin noise with a falloff curve, light, medium and heavy presets.",
+  "documentationUrl": "https://github.com/Deusald/DeusaldUnityTools",
+  "changelogUrl": "https://github.com/Deusald/DeusaldUnityTools/blob/main/CHANGELOG.md",
+  "licensesUrl": "https://github.com/Deusald/DeusaldUnityTools",
+  "dependencies": {
+  },
+  "author": {
+    "name": "Adam Deusald Orlinski",
+    "email": "deusald@gmail.com",
+    "url": "https://www.deusald.com"
+  },
+  "keywords": ["Tools", "Camera", "Shake"]
+}
