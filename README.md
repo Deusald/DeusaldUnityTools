@@ -1,9 +1,9 @@
 # DeusaldUnityTools
 
 DeusaldUnityTools is a set of small, independent Unity modules: a tweening engine, extension methods, an object pool,
-pooled audio playback, staged loading of game contexts, encrypted player prefs, native Android/iOS tools (share, store
-pages, haptics, Game Center auth), inspector attributes and editor tools, including one that keeps Asset Store and
-OpenUPM packages locally in the `Packages` folder.
+pooled audio playback, staged loading of game contexts, sprite atlases loaded with Addressables, encrypted player
+prefs, native Android/iOS tools (share, store pages, haptics, Game Center auth), inspector attributes and editor
+tools, including one that keeps Asset Store and OpenUPM packages locally in the `Packages` folder.
 
 Every module is its own UPM package with its own assembly, so you install only what you need. All modules use the
 single `DeusaldUnityTools` namespace.
@@ -15,6 +15,7 @@ single `DeusaldUnityTools` namespace.
 - [Pooling](#pooling)
 - [Audio](#audio)
 - [Loading](#loading)
+- [Sprites](#sprites)
 - [Secure Player Prefs](#secure-player-prefs)
 - [Mobile](#mobile): [Android Tools](#android-tools) · [iOS Tools](#ios-tools) · [Haptic](#haptic) · [Game Center Auth](#game-center-auth)
 - [Fps Counter](#fps-counter)
@@ -84,6 +85,7 @@ UniTask yourself before a module that needs it.
 | `com.deusald.deusaldunitytools.pooling`           | `DeusaldUnityTools.Pooling`                 | [GameObject pooling](#pooling)                                            |
 | `com.deusald.deusaldunitytools.audio`             | `DeusaldUnityTools.Audio`                   | [Pooled audio playback from AudioAssets](#audio) (needs UniTask)          |
 | `com.deusald.deusaldunitytools.loading`           | `DeusaldUnityTools.Loading`                 | [Staged loading of your game contexts](#loading) (needs UniTask)          |
+| `com.deusald.deusaldunitytools.sprites`           | `DeusaldUnityTools.Sprites`                 | [Sprite atlases from Addressables](#sprites) (needs UniTask, Addressables) |
 | `com.deusald.deusaldunitytools.secureplayerprefs` | `DeusaldUnityTools.SecurePlayerPrefs`       | [Encrypted PlayerPrefs](#secure-player-prefs)                             |
 | `com.deusald.deusaldunitytools.mobile`            | `DeusaldUnityTools.Mobile`                  | [Android/iOS tools, Haptic, Game Center Auth](#mobile) + native plugins   |
 | `com.deusald.deusaldunitytools.fpscounter`        | `DeusaldUnityTools.FpsCounter`              | [Fps Counter](#fps-counter)                                               |
@@ -408,6 +410,40 @@ await _LoadingManager.LoadContextAsync(LoadingContext.Gameplay);
 - `LoadingProgress` goes from 0 to 1 as stages finish; `OnLoadingStarted` and `OnLoadingCompleted` fire around the
   whole load, and the after-loading tasks run before `OnLoadingCompleted`.
 - Loading a context while another one is loading throws `InvalidOperationException`.
+
+---
+
+## Sprites
+
+`com.deusald.deusaldunitytools.sprites` (depends on [UniTask](https://github.com/Cysharp/UniTask) and Addressables)
+
+Sprite atlases with **Include in Build** turned off are loaded with Addressables and handed to Unity when it asks for
+them through `SpriteAtlasManager.atlasRequested`. Subclass `SpritesManagerBase` and load the atlases you need, for
+example from [Loading](#loading) tasks:
+
+```csharp
+public class SpritesManager : SpritesManagerBase
+{
+    private async void Start()
+    {
+        await LoadSpriteAtlasAsync("Global");    // address "SpriteAtlases/Global"
+        CloseEarlyRequests();
+    }
+}
+```
+
+```csharp
+await _SpritesManager.LoadSpriteAtlasAsync("Gameplay");
+_SpritesManager.UnloadSpriteAtlas("Gameplay");
+```
+
+- The atlas tag is the name Unity requests the atlas by. Its address is `Atlas Address Prefix` (inspector, default
+  `SpriteAtlases/`) plus the tag; override `GetSpriteAtlasAddress` for another scheme.
+- Loading an atlas that is already loading joins that load, and a request for it is answered when it ends.
+- Requests that arrive before an atlas is loaded, e.g. for sprites used by assets in `Resources`, are queued until
+  `CloseEarlyRequests`, which answers them; call it once the startup atlases are loaded. After that, a request for an
+  atlas that isn't loaded is logged as an error. In the editor such atlases are loaded on the fly.
+- Destroying the manager releases every loaded atlas.
 
 ---
 
