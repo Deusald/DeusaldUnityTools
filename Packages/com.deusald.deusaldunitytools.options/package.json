@@ -1,0 +1,18 @@
+{
+  "name": "com.deusald.deusaldunitytools.options",
+  "displayName": "Deusald Unity Tools - Options",
+  "version": "4.2.0",
+  "description": "Game options defined as assets (bool, int, string, button) in panels and sections, with per-platform defaults, saving and a generated typed options manager. Requires UniTask.",
+  "documentationUrl": "https://github.com/Deusald/DeusaldUnityTools",
+  "changelogUrl": "https://github.com/Deusald/DeusaldUnityTools",
+  "licensesUrl": "https://github.com/Deusald/DeusaldUnityTools",
+  "dependencies": {
+    "com.cysharp.unitask": "2.5.11"
+  },
+  "author": {
+    "name": "Adam Deusald Orlinski",
+    "email": "deusald@gmail.com",
+    "url": "https://www.deusald.com"
+  },
+  "keywords": ["Tools", "Options", "Settings"]
+}

@@ -25,7 +25,7 @@ concurrency:
 
 env:
   PACKAGES_GLOB:     Packages/com.deusald.deusaldunitytools*
-  EXPECTED_PACKAGES: 13
+  EXPECTED_PACKAGES: 14
 
 jobs:
   prepare:

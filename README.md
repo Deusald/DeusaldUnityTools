@@ -1,9 +1,9 @@
 # DeusaldUnityTools
 
 DeusaldUnityTools is a set of small, independent Unity modules: a tweening engine, extension methods, an object pool,
-pooled audio playback, staged loading of game contexts, sprite atlases loaded with Addressables, encrypted player
-prefs, native Android/iOS tools (share, store pages, haptics, Game Center auth), inspector attributes and editor
-tools, including one that keeps Asset Store and OpenUPM packages locally in the `Packages` folder.
+pooled audio playback, staged loading of game contexts, sprite atlases loaded with Addressables, game options,
+encrypted player prefs, native Android/iOS tools (share, store pages, haptics, Game Center auth), inspector attributes
+and editor tools, including one that keeps Asset Store and OpenUPM packages locally in the `Packages` folder.
 
 Every module is its own UPM package with its own assembly, so you install only what you need. All modules use the
 single `DeusaldUnityTools` namespace.
@@ -16,6 +16,7 @@ single `DeusaldUnityTools` namespace.
 - [Audio](#audio)
 - [Loading](#loading)
 - [Sprites](#sprites)
+- [Game Options](#game-options)
 - [Secure Player Prefs](#secure-player-prefs)
 - [Mobile](#mobile): [Android Tools](#android-tools) · [iOS Tools](#ios-tools) · [Haptic](#haptic) · [Game Center Auth](#game-center-auth)
 - [Fps Counter](#fps-counter)
@@ -85,7 +86,8 @@ UniTask yourself before a module that needs it.
 | `com.deusald.deusaldunitytools.pooling`           | `DeusaldUnityTools.Pooling`                 | [GameObject pooling](#pooling)                                            |
 | `com.deusald.deusaldunitytools.audio`             | `DeusaldUnityTools.Audio`                   | [Pooled audio playback from AudioAssets](#audio) (needs UniTask)          |
 | `com.deusald.deusaldunitytools.loading`           | `DeusaldUnityTools.Loading`                 | [Staged loading of your game contexts](#loading) (needs UniTask)          |
-| `com.deusald.deusaldunitytools.sprites`           | `DeusaldUnityTools.Sprites`                 | [Sprite atlases from Addressables](#sprites) (needs UniTask, Addressables) |
+| `com.deusald.deusaldunitytools.sprites`           | `DeusaldUnityTools.Sprites`                 | [Sprite atlases via Addressables](#sprites) (needs UniTask, Addressables) |
+| `com.deusald.deusaldunitytools.options`           | `DeusaldUnityTools.Options` (+ `.Editor`)   | [Game options with a generated manager](#game-options) (needs UniTask)    |
 | `com.deusald.deusaldunitytools.secureplayerprefs` | `DeusaldUnityTools.SecurePlayerPrefs`       | [Encrypted PlayerPrefs](#secure-player-prefs)                             |
 | `com.deusald.deusaldunitytools.mobile`            | `DeusaldUnityTools.Mobile`                  | [Android/iOS tools, Haptic, Game Center Auth](#mobile) + native plugins   |
 | `com.deusald.deusaldunitytools.fpscounter`        | `DeusaldUnityTools.FpsCounter`              | [Fps Counter](#fps-counter)                                               |
@@ -444,6 +446,55 @@ _SpritesManager.UnloadSpriteAtlas("Gameplay");
   `CloseEarlyRequests`, which answers them; call it once the startup atlases are loaded. After that, a request for an
   atlas that isn't loaded is logged as an error. In the editor such atlases are loaded on the fly.
 - Destroying the manager releases every loaded atlas.
+
+---
+
+## Game Options
+
+`com.deusald.deusaldunitytools.options` (depends on [UniTask](https://github.com/Cysharp/UniTask))
+
+Game options defined as assets and grouped for an options screen: an `OptionsPanel` holds `OptionsSection`s, which
+hold the options. Create them with **Create > Deusald > Options**:
+
+| Option             | Stores   | Settings                                                                              |
+|--------------------|----------|---------------------------------------------------------------------------------------|
+| `BoolOptionData`   | `bool`   | default value                                                                         |
+| `IntOptionData`    | `int`    | min/max/increment, a value list or custom (manager-provided) values, how to show them |
+| `StringOptionData` | `string` | default value, min/max characters, password                                           |
+| `ButtonOptionData` | nothing  | raises the manager's `ButtonTriggered` with its id                                    |
+
+Every option has an id (a C# identifier, unique in the project), title and description localization keys, the
+platforms it exists on and, for values, a default with optional per-platform overrides. An int option can be cast to
+one of your enums by its full name.
+
+**Tools > Options > Generate Options Manager** reads every option asset and writes a typed abstract manager and its
+interface; set the output folder, namespace and names in **Project Settings > Options Generator**. For an option
+`MasterVolume` it generates `MasterVolume`, `SetMasterVolume(int)` and the `MasterVolumeChanged` event, and for a custom
+int option abstract `Get<Id>Text`, `Get<Id>MaxValue` and `Get<Id>DefaultValue` methods. Regenerate after adding,
+removing or renaming options. Derive your manager from the generated class and assign the panels in the inspector:
+
+```csharp
+public class OptionsManager : GeneratedOptionsManager
+{
+    protected override void Start()
+    {
+        base.Start();
+        MasterVolumeChanged += volume => _Mixer.SetFloat("MasterVolume", ToDecibels(volume));
+    }
+
+    public override string Localize(string key) => _Localization.Get(key);
+}
+```
+
+- On `Start` the options are loaded, options without a saved value get their default, and `OptionsLoaded` fires.
+  After that every change is saved, at most one save at a time and only when `CanSaveNow` allows it, and when the
+  app is paused.
+- Options are saved in `PlayerPrefs` (`Options.<id>`) until you override `LoadOptionsAsync` and `SaveOptionsAsync`,
+  e.g. to keep them in the cloud.
+- `CurrentPlatform` comes from the build target, so in the editor it follows the active build target. Options for
+  other platforms are not loaded, saved or reset.
+- For an options screen: `ResetSectionToDefault`, `ResetAllToDefault`, `TriggerButton`, `Localize`,
+  `GetIntOptionValueText` (the value as the option shows it) and `CycleIntOption` (next or previous value, wrapping).
 
 ---
 
