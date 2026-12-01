@@ -1,8 +1,9 @@
 # DeusaldUnityTools
 
 DeusaldUnityTools is a set of small, independent Unity modules: a tweening engine, extension methods, an object pool,
-encrypted player prefs, native Android/iOS tools (share, store pages, haptics, Game Center auth), inspector attributes
-and editor tools, including one that keeps Asset Store and OpenUPM packages locally in the `Packages` folder.
+pooled audio playback, encrypted player prefs, native Android/iOS tools (share, store pages, haptics, Game Center
+auth), inspector attributes and editor tools, including one that keeps Asset Store and OpenUPM packages locally in the
+`Packages` folder.
 
 Every module is its own UPM package with its own assembly, so you install only what you need. All modules use the
 single `DeusaldUnityTools` namespace.
@@ -12,6 +13,7 @@ single `DeusaldUnityTools` namespace.
 - [Tweens](#tweens)
 - [Extensions](#extensions)
 - [Pooling](#pooling)
+- [Audio](#audio)
 - [Secure Player Prefs](#secure-player-prefs)
 - [Mobile](#mobile): [Android Tools](#android-tools) · [iOS Tools](#ios-tools) · [Haptic](#haptic) · [Game Center Auth](#game-center-auth)
 - [Fps Counter](#fps-counter)
@@ -77,6 +79,7 @@ depends on is added too, or resolves from the OpenUPM registry. With git URLs, a
 | `com.deusald.deusaldunitytools.tweens`            | `DeusaldUnityTools.Tweens`                  | [Tweens](#tweens) for Transforms, uGUI, UI Toolkit, lights, audio, sprites |
 | `com.deusald.deusaldunitytools.extensions`        | `DeusaldUnityTools.Extensions`              | [String, Unity, uGUI and TMP extensions](#extensions), incl. Text Warp    |
 | `com.deusald.deusaldunitytools.pooling`           | `DeusaldUnityTools.Pooling`                 | [GameObject pooling](#pooling)                                            |
+| `com.deusald.deusaldunitytools.audio`             | `DeusaldUnityTools.Audio`                   | [Pooled audio playback from AudioAssets](#audio)                          |
 | `com.deusald.deusaldunitytools.secureplayerprefs` | `DeusaldUnityTools.SecurePlayerPrefs`       | [Encrypted PlayerPrefs](#secure-player-prefs)                             |
 | `com.deusald.deusaldunitytools.mobile`            | `DeusaldUnityTools.Mobile`                  | [Android/iOS tools, Haptic, Game Center Auth](#mobile) + native plugins   |
 | `com.deusald.deusaldunitytools.fpscounter`        | `DeusaldUnityTools.FpsCounter`              | [Fps Counter](#fps-counter)                                               |
@@ -326,6 +329,42 @@ _PoolManager.ClearPools();                                   // destroys the poo
   instantiates a new object when the pool is empty.
 - Inactive instances are parented under the pool manager.
 - `ReturnToPool` destroys an object that did not come from the pool.
+
+---
+
+## Audio
+
+`com.deusald.deusaldunitytools.audio` (depends on [Pooling](#pooling))
+
+Sounds and music played from `AudioAsset`s through pooled `AudioSource`s. Create one with **Create > Deusald > Audio
+Asset**: it holds one or more clips (a random one plays each time), volume and pitch ranges, the `Sound` or `Music`
+channel, looping, effect bypass and `MinInterval`, the shortest time between two plays of the asset.
+
+The manager is an `AudioManagerBase` subclass that supplies the `IPoolManager` to take sources from, e.g. through your
+DI container. In the inspector it needs a prefab with an `AudioSource` and `PooledAudioSource`, and the mixer groups for
+the sound and music channels.
+
+```csharp
+public class AudioManager : AudioManagerBase
+{
+    [SerializeField] private PoolManager _PoolManager;
+
+    protected override IPoolManager PoolManager => _PoolManager;
+}
+```
+
+```csharp
+CancellationTokenSource handle = _AudioManager.Play(_ExplosionAudio, transform.position);
+handle?.Cancel();                                            // stops it and returns the source to the pool
+
+_AudioManager.PlaySingle(_FootstepsAudio);                   // stops the previous play of this asset first
+_AudioManager.StopAll();
+```
+
+- `Play` and `PlaySingle` return `null` when the asset has no clips or was played less than `MinInterval` ago
+  (unscaled time); `CanBePlayed` checks that up front.
+- A looped asset picks a new random clip each time the previous one ends, until its handle is cancelled.
+- Everything still playing is stopped when the manager is destroyed.
 
 ---
 
