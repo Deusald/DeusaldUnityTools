@@ -58,7 +58,9 @@ namespace DeusaldUnityTools
     [Serializable]
     public struct IntOptionValueText
     {
-        public int    Value;
+        public int Value;
+
+        [LocalizationKey, Tooltip("A localization key when the option shows values as Localization, otherwise the text itself.")]
         public string Text;
     }
 

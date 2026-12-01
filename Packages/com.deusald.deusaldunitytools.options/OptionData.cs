@@ -46,10 +46,10 @@ namespace DeusaldUnityTools
         [SerializeField, Tooltip("Generates the property as virtual, so a manager can override it, e.g. in tests.")]
         private bool _MakePropertyVirtual;
 
-        [SerializeField, Tooltip("Localization key, passed to the manager's Localize.")]
+        [SerializeField, LocalizationKey, Tooltip("Localization key, passed to the manager's Localize.")]
         private string _TitleKey = "";
 
-        [SerializeField, Tooltip("Localization key, passed to the manager's Localize.")]
+        [SerializeField, LocalizationKey, Tooltip("Localization key, passed to the manager's Localize.")]
         private string _DescriptionKey = "";
 
         [SerializeField, Tooltip("Platforms the option exists on. Elsewhere it isn't loaded, saved or reset.")]

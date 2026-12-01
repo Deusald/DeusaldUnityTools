@@ -467,6 +467,11 @@ Every option has an id (a C# identifier, unique in the project), title and descr
 platforms it exists on and, for values, a default with optional per-platform overrides. An int option can be cast to
 one of your enums by its full name.
 
+The key fields have a picker (the arrow next to them) listing the keys of every `IOptionsKeyProvider` in the project,
+grouped by the `/` in them. With Unity's built-in Localization (Unity 6.7+) the package provides one itself: it lists
+the string entries of every table collection as `<collection>/<key>`. Implement `IOptionsKeyProvider` in an editor
+assembly to offer keys from another localization system. Without a provider the fields are plain text fields.
+
 **Tools > Options > Generate Options Manager** reads every option asset and writes a typed abstract manager and its
 interface; set the output folder, namespace and names in **Project Settings > Options Generator**. For an option
 `MasterVolume` it generates `MasterVolume`, `SetMasterVolume(int)` and the `MasterVolumeChanged` event, and for a custom

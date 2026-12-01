@@ -33,8 +33,8 @@ namespace DeusaldUnityTools
     [CreateAssetMenu(fileName = "OptionsPanel", menuName = "Deusald/Options/Panel")]
     public class OptionsPanel : ScriptableObject
     {
-        [SerializeField] private string           _TitleKey = "";
-        [SerializeField] private OptionsSection[] _Sections = Array.Empty<OptionsSection>();
+        [SerializeField, LocalizationKey] private string           _TitleKey = "";
+        [SerializeField]                  private OptionsSection[] _Sections = Array.Empty<OptionsSection>();
 
         public string           TitleKey => _TitleKey;
         public OptionsSection[] Sections => _Sections;
