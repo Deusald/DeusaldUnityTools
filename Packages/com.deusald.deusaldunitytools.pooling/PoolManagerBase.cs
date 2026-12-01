@@ -21,6 +21,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+#nullable enable
+
 using System.Collections.Generic;
 using JetBrains.Annotations;
 using UnityEngine;
@@ -37,7 +39,7 @@ namespace DeusaldUnityTools
 
         public void InitPool<T>(T prefab, int count) where T : Component, IPooledObject
         {
-            Queue<Component> pool = _Pools.GetValueOrDefault(prefab);
+            Queue<Component>? pool = _Pools.GetValueOrDefault(prefab);
             if (pool == null)
             {
                 pool = new Queue<Component>();
@@ -54,9 +56,9 @@ namespace DeusaldUnityTools
             }
         }
 
-        public T GetFromPool<T>(T prefab, Transform parent = null) where T : Component, IPooledObject
+        public T GetFromPool<T>(T prefab, Transform? parent = null) where T : Component, IPooledObject
         {
-            Queue<Component> pool = _Pools.GetValueOrDefault(prefab);
+            Queue<Component>? pool = _Pools.GetValueOrDefault(prefab);
             if (pool == null)
             {
                 InitPool(prefab, _PoolInitSize);
@@ -69,8 +71,8 @@ namespace DeusaldUnityTools
             }
 
             _InstanceToPrefab.Add(instance, prefab);
-            T instanceAsT = instance as T;
-            instanceAsT!.transform.parent = parent != null ? parent : transform;
+            T instanceAsT = (T)instance;
+            instanceAsT.transform.parent = parent != null ? parent : transform;
             instanceAsT.gameObject.SetActive(true);
             instanceAsT.OnGetFromPool();
             return instanceAsT;
@@ -83,7 +85,7 @@ namespace DeusaldUnityTools
                 pooledObject.OnReturnToPool();
                 pooledObject.transform.parent = transform;
                 pooledObject.gameObject.SetActive(false);
-                Component prefab = _InstanceToPrefab.GetValueOrDefault(pooledObject);
+                Component? prefab = _InstanceToPrefab.GetValueOrDefault(pooledObject);
                 if (prefab != null)
                 {
                     _InstanceToPrefab.Remove(pooledObject);

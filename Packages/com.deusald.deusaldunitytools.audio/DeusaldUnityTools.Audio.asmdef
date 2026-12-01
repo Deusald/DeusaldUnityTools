@@ -1,7 +1,7 @@
 {
     "name": "DeusaldUnityTools.Audio",
     "rootNamespace": "DeusaldUnityTools",
-    "references": ["GUID:08f6e22458399914340635921873f65e"],
+    "references": ["GUID:08f6e22458399914340635921873f65e", "GUID:f51ebe6a0ceec4240a699833d6309b23"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

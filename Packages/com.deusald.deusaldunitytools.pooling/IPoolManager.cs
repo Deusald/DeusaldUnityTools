@@ -21,6 +21,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+#nullable enable
+
 using JetBrains.Annotations;
 using UnityEngine;
 
@@ -31,7 +33,7 @@ namespace DeusaldUnityTools
     {
         public void InitPool<T>(T prefab, int count) where T : Component, IPooledObject;
 
-        public T GetFromPool<T>(T prefab, Transform parent = null) where T : Component, IPooledObject;
+        public T GetFromPool<T>(T prefab, Transform? parent = null) where T : Component, IPooledObject;
 
         public void ReturnToPool<T>(T pooledObject) where T : Component, IPooledObject;
     }

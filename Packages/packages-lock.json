@@ -1,5 +1,11 @@
 {
   "dependencies": {
+    "com.cysharp.unitask": {
+      "version": "file:com.cysharp.unitask",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
     "com.deusald.deusaldunitytools": {
       "version": "file:com.deusald.deusaldunitytools",
       "depth": 0,
@@ -22,6 +28,7 @@
       "depth": 0,
       "source": "embedded",
       "dependencies": {
+        "com.cysharp.unitask": "2.5.11",
         "com.deusald.deusaldunitytools.pooling": "4.2.0",
         "com.unity.modules.audio": "1.0.0"
       }

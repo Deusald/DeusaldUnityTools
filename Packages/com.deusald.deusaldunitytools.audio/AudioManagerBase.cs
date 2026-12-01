@@ -23,10 +23,10 @@
 
 #nullable enable
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using Cysharp.Threading.Tasks;
 using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.Audio;
@@ -67,7 +67,7 @@ namespace DeusaldUnityTools
             audioSource.bypassReverbZones     = audioAsset.BypassEffects;
             _LastPlayedTimes[audioAsset]      = Time.unscaledTime;
             CancellationTokenSource cancellationTokenSource = new();
-            PlayAsync(audioAsset, pooledAudioSource, cancellationTokenSource);
+            PlayAsync(audioAsset, pooledAudioSource, cancellationTokenSource).Forget();
             return cancellationTokenSource;
         }
 
@@ -96,7 +96,7 @@ namespace DeusaldUnityTools
             foreach (CancellationTokenSource token in _ActivePooledAudioSources.Keys.ToArray()) token.Cancel();
         }
 
-        private async void PlayAsync(AudioAsset audioAsset, PooledAudioSource pooledAudioSource, CancellationTokenSource cancellationTokenSource)
+        private async UniTaskVoid PlayAsync(AudioAsset audioAsset, PooledAudioSource pooledAudioSource, CancellationTokenSource cancellationTokenSource)
         {
             _ActivePooledAudioSources.Add(cancellationTokenSource, pooledAudioSource);
             try
@@ -106,10 +106,9 @@ namespace DeusaldUnityTools
                 {
                     audioSource.clip = audioAsset.GetRandomAudioClip();
                     audioSource.Play();
-                    while (audioSource.isPlaying) await Awaitable.NextFrameAsync(cancellationTokenSource.Token);
-                } while (audioAsset.IsLooped && !cancellationTokenSource.IsCancellationRequested);
+                    await UniTask.WaitWhile(() => audioSource.isPlaying, cancellationToken: cancellationTokenSource.Token);
+                } while (audioAsset.IsLooped);
             }
-            catch (OperationCanceledException) { }
             finally
             {
                 _ActivePooledAudioSources.Remove(cancellationTokenSource);

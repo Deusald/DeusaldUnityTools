@@ -34,15 +34,16 @@ everything, or install only the module packages you use.
 
 Packages from OpenUPM are signed by Deusald, so the Package Manager shows them as signed (Unity 6.3+) and offers updates.
 
-Add the OpenUPM scoped registry for `com.deusald` once, then add the meta-package or just the modules you use to
-`Packages/manifest.json`:
+Add the OpenUPM scoped registry once, then add the meta-package or just the modules you use to
+`Packages/manifest.json`. The `com.cysharp.unitask` scope is needed for the modules that depend on
+[UniTask](https://github.com/Cysharp/UniTask) (see [Modules](#modules)), including the meta-package:
 
 ```json
 "scopedRegistries": [
   {
     "name": "package.openupm.com",
     "url": "https://package.openupm.com",
-    "scopes": [ "com.deusald" ]
+    "scopes": [ "com.deusald", "com.cysharp.unitask" ]
   }
 ],
 "dependencies": {
@@ -51,7 +52,7 @@ Add the OpenUPM scoped registry for `com.deusald` once, then add the meta-packag
 }
 ```
 
-or with the OpenUPM CLI:
+or with the OpenUPM CLI, which adds the scopes for you:
 
 ```
 openupm add com.deusald.deusaldunitytools            # everything
@@ -67,7 +68,8 @@ https://github.com/Deusald/DeusaldUnityTools.git?path=/Packages/com.deusald.deus
 ```
 
 Unity does not resolve git dependencies of a package, so the meta-package installs from git only when every module it
-depends on is added too, or resolves from the OpenUPM registry. With git URLs, add the modules one by one.
+depends on is added too, or resolves from the OpenUPM registry. With git URLs, add the modules one by one, and install
+UniTask yourself before a module that needs it.
 
 ---
 
@@ -79,7 +81,7 @@ depends on is added too, or resolves from the OpenUPM registry. With git URLs, a
 | `com.deusald.deusaldunitytools.tweens`            | `DeusaldUnityTools.Tweens`                  | [Tweens](#tweens) for Transforms, uGUI, UI Toolkit, lights, audio, sprites |
 | `com.deusald.deusaldunitytools.extensions`        | `DeusaldUnityTools.Extensions`              | [String, Unity, uGUI and TMP extensions](#extensions), incl. Text Warp    |
 | `com.deusald.deusaldunitytools.pooling`           | `DeusaldUnityTools.Pooling`                 | [GameObject pooling](#pooling)                                            |
-| `com.deusald.deusaldunitytools.audio`             | `DeusaldUnityTools.Audio`                   | [Pooled audio playback from AudioAssets](#audio)                          |
+| `com.deusald.deusaldunitytools.audio`             | `DeusaldUnityTools.Audio`                   | [Pooled audio playback from AudioAssets](#audio) (needs UniTask)          |
 | `com.deusald.deusaldunitytools.secureplayerprefs` | `DeusaldUnityTools.SecurePlayerPrefs`       | [Encrypted PlayerPrefs](#secure-player-prefs)                             |
 | `com.deusald.deusaldunitytools.mobile`            | `DeusaldUnityTools.Mobile`                  | [Android/iOS tools, Haptic, Game Center Auth](#mobile) + native plugins   |
 | `com.deusald.deusaldunitytools.fpscounter`        | `DeusaldUnityTools.FpsCounter`              | [Fps Counter](#fps-counter)                                               |
@@ -334,7 +336,7 @@ _PoolManager.ClearPools();                                   // destroys the poo
 
 ## Audio
 
-`com.deusald.deusaldunitytools.audio` (depends on [Pooling](#pooling))
+`com.deusald.deusaldunitytools.audio` (depends on [Pooling](#pooling) and [UniTask](https://github.com/Cysharp/UniTask))
 
 Sounds and music played from `AudioAsset`s through pooled `AudioSource`s. Create one with **Create > Deusald > Audio
 Asset**: it holds one or more clips (a random one plays each time), volume and pitch ranges, the `Sound` or `Music`
