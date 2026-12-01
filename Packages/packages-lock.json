@@ -15,6 +15,7 @@
         "com.deusald.deusaldunitytools.extensions": "4.2.0",
         "com.deusald.deusaldunitytools.fpscounter": "4.2.0",
         "com.deusald.deusaldunitytools.inspector": "4.2.0",
+        "com.deusald.deusaldunitytools.loading": "4.2.0",
         "com.deusald.deusaldunitytools.localpackages": "4.2.0",
         "com.deusald.deusaldunitytools.mobile": "4.2.0",
         "com.deusald.deusaldunitytools.pooling": "4.2.0",
@@ -52,6 +53,14 @@
       "depth": 0,
       "source": "embedded",
       "dependencies": {}
+    },
+    "com.deusald.deusaldunitytools.loading": {
+      "version": "file:com.deusald.deusaldunitytools.loading",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.cysharp.unitask": "2.5.11"
+      }
     },
     "com.deusald.deusaldunitytools.localpackages": {
       "version": "file:com.deusald.deusaldunitytools.localpackages",

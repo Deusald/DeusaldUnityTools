@@ -1,9 +1,9 @@
 # DeusaldUnityTools
 
 DeusaldUnityTools is a set of small, independent Unity modules: a tweening engine, extension methods, an object pool,
-pooled audio playback, encrypted player prefs, native Android/iOS tools (share, store pages, haptics, Game Center
-auth), inspector attributes and editor tools, including one that keeps Asset Store and OpenUPM packages locally in the
-`Packages` folder.
+pooled audio playback, staged loading of game contexts, encrypted player prefs, native Android/iOS tools (share, store
+pages, haptics, Game Center auth), inspector attributes and editor tools, including one that keeps Asset Store and
+OpenUPM packages locally in the `Packages` folder.
 
 Every module is its own UPM package with its own assembly, so you install only what you need. All modules use the
 single `DeusaldUnityTools` namespace.
@@ -14,6 +14,7 @@ single `DeusaldUnityTools` namespace.
 - [Extensions](#extensions)
 - [Pooling](#pooling)
 - [Audio](#audio)
+- [Loading](#loading)
 - [Secure Player Prefs](#secure-player-prefs)
 - [Mobile](#mobile): [Android Tools](#android-tools) · [iOS Tools](#ios-tools) · [Haptic](#haptic) · [Game Center Auth](#game-center-auth)
 - [Fps Counter](#fps-counter)
@@ -82,6 +83,7 @@ UniTask yourself before a module that needs it.
 | `com.deusald.deusaldunitytools.extensions`        | `DeusaldUnityTools.Extensions`              | [String, Unity, uGUI and TMP extensions](#extensions), incl. Text Warp    |
 | `com.deusald.deusaldunitytools.pooling`           | `DeusaldUnityTools.Pooling`                 | [GameObject pooling](#pooling)                                            |
 | `com.deusald.deusaldunitytools.audio`             | `DeusaldUnityTools.Audio`                   | [Pooled audio playback from AudioAssets](#audio) (needs UniTask)          |
+| `com.deusald.deusaldunitytools.loading`           | `DeusaldUnityTools.Loading`                 | [Staged loading of your game contexts](#loading) (needs UniTask)          |
 | `com.deusald.deusaldunitytools.secureplayerprefs` | `DeusaldUnityTools.SecurePlayerPrefs`       | [Encrypted PlayerPrefs](#secure-player-prefs)                             |
 | `com.deusald.deusaldunitytools.mobile`            | `DeusaldUnityTools.Mobile`                  | [Android/iOS tools, Haptic, Game Center Auth](#mobile) + native plugins   |
 | `com.deusald.deusaldunitytools.fpscounter`        | `DeusaldUnityTools.FpsCounter`              | [Fps Counter](#fps-counter)                                               |
@@ -367,6 +369,45 @@ _AudioManager.StopAll();
   (unscaled time); `CanBePlayed` checks that up front.
 - A looped asset picks a new random clip each time the previous one ends, until its handle is cancelled.
 - Everything still playing is stopped when the manager is destroyed.
+
+---
+
+## Loading
+
+`com.deusald.deusaldunitytools.loading` (depends on [UniTask](https://github.com/Cysharp/UniTask))
+
+Switches the game between contexts, such as main menu and gameplay, in fixed stages. Systems register tasks
+(`Func<UniTask>`, run in parallel within a stage) and actions (run after the stage's tasks) for a context and a stage,
+or for every context, and the manager runs them in order when a context loads.
+
+The contexts are your own enum. Subclass `LoadingManagerBase<TContext>` with it, and add a matching interface if you
+inject the manager by interface:
+
+```csharp
+public enum LoadingContext { Init, MainMenu, Gameplay }
+
+public interface ILoadingManager : ILoadingManager<LoadingContext> { }
+
+public class LoadingManager : LoadingManagerBase<LoadingContext>, ILoadingManager { }
+```
+
+```csharp
+_LoadingManager.AddLoadingTask(LoadingContext.Gameplay, LoadingStage.LoadAssets, LoadLevelAssetsAsync);
+_LoadingManager.AddLoadingAction(LoadingContext.Gameplay, LoadingStage.UnloadAssets, ReleaseLevelAssets);
+_LoadingManager.AddLoadingAction(LoadingStage.UnloadScenes, ClearPools);            // every context
+_LoadingManager.AddAfterLoadingTask(LoadingContext.MainMenu, ShowMainMenuAsync);    // after loading finished
+
+await _LoadingManager.LoadContextAsync(LoadingContext.Gameplay);
+```
+
+- Loading a context first runs the unload stages (`UnloadPre`, `UnloadObjects`, `UnloadScenes`, `UnloadAssets`,
+  `UnloadPost`) for the current context, then the load stages (`LoadPre`, `LoadAssets`, `LoadPostAssets`,
+  `LoadScenes`, `LoadPostScenes`, `LoadObjects`, `LoadPostObjects`, `LoadPost`) for the new one. Entries for every
+  context run before the context's own when unloading and after them when loading.
+- `CurrentContext` is `null` until the first load, so the first load has no context to unload.
+- `LoadingProgress` goes from 0 to 1 as stages finish; `OnLoadingStarted` and `OnLoadingCompleted` fire around the
+  whole load, and the after-loading tasks run before `OnLoadingCompleted`.
+- Loading a context while another one is loading throws `InvalidOperationException`.
 
 ---
 
