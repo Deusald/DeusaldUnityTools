@@ -9,11 +9,18 @@ release a version without one.
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-01
+
 ### Added
 
 - **Camera Shake** (`com.deusald.deusaldunitytools.camerashake`): a component that shakes its transform with
   `CameraShakeSettings` assets (layered Perlin noise per axis, a falloff curve, speed, strength and duration), with
   light, medium and heavy presets and optional unscaled time.
+
+### Changed
+
+- The **Changelog** link of every package in the Package Manager opens this changelog instead of the repository
+  page.
 
 ## [4.2.0] - 2026-12-01
 
@@ -63,7 +70,8 @@ release a version without one.
   are unchanged. If your assembly definitions referenced `DeusaldUnityTools` or `DeusaldUnityToolsEditor`, reference the
   assemblies of the modules you use instead.
 
-[Unreleased]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.2.0...HEAD
+[Unreleased]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.3.0...HEAD
+[4.3.0]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.2.0...v4.3.0
 [4.2.0]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.1.0...v4.2.0
 [4.1.0]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.0.1...v4.1.0
 [4.0.1]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.0.0...v4.0.1
