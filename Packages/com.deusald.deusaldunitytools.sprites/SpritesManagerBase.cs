@@ -58,7 +58,11 @@ namespace DeusaldUnityTools
 
         protected virtual void OnDestroy()
         {
-            foreach (AsyncOperationHandle<SpriteAtlas> handle in _SpriteAtlasHandles.Values) Addressables.Release(handle);
+            // Leaving play mode can shut Addressables down first, which invalidates the handles
+            foreach (AsyncOperationHandle<SpriteAtlas> handle in _SpriteAtlasHandles.Values)
+            {
+                if (handle.IsValid()) Addressables.Release(handle);
+            }
             _SpriteAtlasHandles.Clear();
             _LoadedSpriteAtlases.Clear();
         }
@@ -82,7 +86,7 @@ namespace DeusaldUnityTools
         {
             if (!_SpriteAtlasHandles.Remove(atlasTag, out AsyncOperationHandle<SpriteAtlas> handle)) return;
             _LoadedSpriteAtlases.Remove(atlasTag);
-            Addressables.Release(handle);
+            if (handle.IsValid()) Addressables.Release(handle);
         }
 
         // Answers the atlas requests queued before the atlases were loaded. Call it once the atlases needed at startup are loaded;
@@ -118,7 +122,7 @@ namespace DeusaldUnityTools
             }
             catch
             {
-                Addressables.Release(handle);
+                if (handle.IsValid()) Addressables.Release(handle);
                 throw;
             }
             finally

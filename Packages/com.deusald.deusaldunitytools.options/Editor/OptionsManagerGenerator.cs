@@ -111,6 +111,35 @@ namespace DeusaldUnityTools
             List<Option> kindOptions = options.Where(o => o.Kind == kind).ToList();
 
             code.AppendLine($"    public override void Update{kind}OptionDataValue(string optionId, {storedType} newValue)");
+
+            // Without options of this kind a switch would only return, leaving RaiseOptionChanged unreachable
+            if (kindOptions.Count == 0)
+            {
+                code.AppendLine("    { }");
+                code.AppendLine();
+            }
+            else
+            {
+                AppendUpdateBody(code, kindOptions);
+            }
+
+            code.AppendLine($"    public override {storedType} Get{kind}OptionDataValue(string optionId)");
+            code.AppendLine("    {");
+            code.AppendLine("        return optionId switch");
+            code.AppendLine("        {");
+            foreach (Option option in kindOptions)
+            {
+                code.AppendLine($"            \"{option.Id}\" => {(option.IsEnum ? "(int)" : "")}{option.Id},");
+            }
+
+            code.AppendLine($"            _ => {(storedType == "string" ? "\"\"" : "default")}");
+            code.AppendLine("        };");
+            code.AppendLine("    }");
+            code.AppendLine();
+        }
+
+        private static void AppendUpdateBody(StringBuilder code, List<Option> kindOptions)
+        {
             code.AppendLine("    {");
             code.AppendLine("        switch (optionId)");
             code.AppendLine("        {");
@@ -128,20 +157,6 @@ namespace DeusaldUnityTools
             code.AppendLine("        }");
             code.AppendLine();
             code.AppendLine("        RaiseOptionChanged(optionId);");
-            code.AppendLine("    }");
-            code.AppendLine();
-
-            code.AppendLine($"    public override {storedType} Get{kind}OptionDataValue(string optionId)");
-            code.AppendLine("    {");
-            code.AppendLine("        return optionId switch");
-            code.AppendLine("        {");
-            foreach (Option option in kindOptions)
-            {
-                code.AppendLine($"            \"{option.Id}\" => {(option.IsEnum ? "(int)" : "")}{option.Id},");
-            }
-
-            code.AppendLine($"            _ => {(storedType == "string" ? "\"\"" : "default")}");
-            code.AppendLine("        };");
             code.AppendLine("    }");
             code.AppendLine();
         }
