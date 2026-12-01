@@ -4,7 +4,7 @@
   "version": "4.2.0",
   "description": "Encrypted PlayerPrefs.",
   "documentationUrl": "https://github.com/Deusald/DeusaldUnityTools",
-  "changelogUrl": "https://github.com/Deusald/DeusaldUnityTools",
+  "changelogUrl": "https://github.com/Deusald/DeusaldUnityTools/blob/main/CHANGELOG.md",
   "licensesUrl": "https://github.com/Deusald/DeusaldUnityTools",
   "dependencies": {
   },

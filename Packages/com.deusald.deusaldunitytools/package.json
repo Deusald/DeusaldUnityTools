@@ -4,7 +4,7 @@
   "version": "4.2.0",
   "description": "Deusald Unity Tools meta-package: installs every Deusald Unity Tools module.",
   "documentationUrl": "https://github.com/Deusald/DeusaldUnityTools",
-  "changelogUrl": "https://github.com/Deusald/DeusaldUnityTools",
+  "changelogUrl": "https://github.com/Deusald/DeusaldUnityTools/blob/main/CHANGELOG.md",
   "licensesUrl": "https://github.com/Deusald/DeusaldUnityTools",
   "dependencies": {
     "com.deusald.deusaldunitytools.audio": "4.2.0",

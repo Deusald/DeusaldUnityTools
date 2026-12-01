@@ -4,7 +4,7 @@
   "version": "4.2.0",
   "description": "Native Android and iOS tools: share, store pages, app settings, haptics and Game Center auth.",
   "documentationUrl": "https://github.com/Deusald/DeusaldUnityTools",
-  "changelogUrl": "https://github.com/Deusald/DeusaldUnityTools",
+  "changelogUrl": "https://github.com/Deusald/DeusaldUnityTools/blob/main/CHANGELOG.md",
   "licensesUrl": "https://github.com/Deusald/DeusaldUnityTools",
   "dependencies": {
     "com.unity.modules.androidjni": "1.0.0"

@@ -4,7 +4,7 @@
   "version": "4.2.0",
   "description": "String, Unity, uGUI and TextMesh Pro extension methods, including TMP text warp.",
   "documentationUrl": "https://github.com/Deusald/DeusaldUnityTools",
-  "changelogUrl": "https://github.com/Deusald/DeusaldUnityTools",
+  "changelogUrl": "https://github.com/Deusald/DeusaldUnityTools/blob/main/CHANGELOG.md",
   "licensesUrl": "https://github.com/Deusald/DeusaldUnityTools",
   "dependencies": {
     "com.unity.ugui": "2.0.0"

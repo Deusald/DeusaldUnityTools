@@ -4,7 +4,7 @@
   "version": "4.2.0",
   "description": "Pooled audio playback driven by Audio assets: random clips, volume and pitch, looping, sound/music mixer routing and replay throttling. Requires UniTask.",
   "documentationUrl": "https://github.com/Deusald/DeusaldUnityTools",
-  "changelogUrl": "https://github.com/Deusald/DeusaldUnityTools",
+  "changelogUrl": "https://github.com/Deusald/DeusaldUnityTools/blob/main/CHANGELOG.md",
   "licensesUrl": "https://github.com/Deusald/DeusaldUnityTools",
   "dependencies": {
     "com.cysharp.unitask": "2.5.11",

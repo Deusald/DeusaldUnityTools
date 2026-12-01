@@ -3,6 +3,7 @@ name: Sign and release packages
 # Pushing a version tag (vX.Y.Z) packs and signs every UPM package under Packages/ with the
 # Unity organization, then attaches the signed tarballs to a GitHub Release of the same tag.
 # OpenUPM (trackingMode: githubRelease) republishes those tarballs unchanged.
+# The release notes are the version's section of CHANGELOG.md; a version without one fails validation.
 #
 # Dry run: Actions > Sign and release packages > Run workflow. Signs the packages of the chosen
 # branch with the version from their package.json and uploads them as a workflow artifact only.
@@ -96,6 +97,17 @@ jobs:
 
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "packages=$(printf '%s\n' "${packages[@]}" | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+
+      # The release notes come from CHANGELOG.md, so a version without an entry isn't released
+      - name: Check changelog entry
+        env:
+          VERSION: ${{ steps.validate.outputs.version }}
+        run: |
+          if ! notes="$(bash .github/scripts/changelog-section.sh "$VERSION")"; then
+            echo "::error file=CHANGELOG.md::No changelog entry for $VERSION. Rename the Unreleased section to \"## [$VERSION] - <date>\"."
+            exit 1
+          fi
+          printf '%s\n' "$notes"
 
   sign:
     name: Sign ${{ matrix.package }}
@@ -204,6 +216,15 @@ jobs:
       VERSION: ${{ needs.prepare.outputs.version }}
 
     steps:
+      # Before the download: checkout cleans the workspace
+      - name: Check out changelog
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            CHANGELOG.md
+            .github/scripts
+          sparse-checkout-cone-mode: false
+
       - name: Download signed packages
         uses: actions/download-artifact@v8
         with:
@@ -230,11 +251,17 @@ jobs:
           if-no-files-found: error
           retention-days:    7
 
+      - name: Write release notes
+        if: github.event_name == 'push'
+        run: bash .github/scripts/changelog-section.sh "$VERSION" > release-notes.md
+
+      # The changelog section is the body; GitHub appends its "Full Changelog" compare link
       - name: Create GitHub Release
         if: github.event_name == 'push'
         uses: softprops/action-gh-release@v3
         with:
           name:                    ${{ github.ref_name }}
+          body_path:               release-notes.md
           generate_release_notes:  true
           fail_on_unmatched_files: true
           files:                   upm-dist/*.tgz

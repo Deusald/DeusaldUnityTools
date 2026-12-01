@@ -8,6 +8,8 @@ and editor tools, including one that keeps Asset Store and OpenUPM packages loca
 Every module is its own UPM package with its own assembly, so you install only what you need. All modules use the
 single `DeusaldUnityTools` namespace.
 
+What changed in each release is in [CHANGELOG.md](CHANGELOG.md).
+
 - [Installation](#installation)
 - [Modules](#modules)
 - [Tweens](#tweens)
