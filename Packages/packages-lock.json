@@ -5,15 +5,25 @@
       "depth": 0,
       "source": "embedded",
       "dependencies": {
-        "com.deusald.deusaldunitytools.extensions": "4.1.0",
-        "com.deusald.deusaldunitytools.fpscounter": "4.1.0",
-        "com.deusald.deusaldunitytools.inspector": "4.1.0",
-        "com.deusald.deusaldunitytools.localpackages": "4.1.0",
-        "com.deusald.deusaldunitytools.mobile": "4.1.0",
-        "com.deusald.deusaldunitytools.pooling": "4.1.0",
-        "com.deusald.deusaldunitytools.sceneautoloader": "4.1.0",
-        "com.deusald.deusaldunitytools.secureplayerprefs": "4.1.0",
-        "com.deusald.deusaldunitytools.tweens": "4.1.0"
+        "com.deusald.deusaldunitytools.audio": "4.2.0",
+        "com.deusald.deusaldunitytools.extensions": "4.2.0",
+        "com.deusald.deusaldunitytools.fpscounter": "4.2.0",
+        "com.deusald.deusaldunitytools.inspector": "4.2.0",
+        "com.deusald.deusaldunitytools.localpackages": "4.2.0",
+        "com.deusald.deusaldunitytools.mobile": "4.2.0",
+        "com.deusald.deusaldunitytools.pooling": "4.2.0",
+        "com.deusald.deusaldunitytools.sceneautoloader": "4.2.0",
+        "com.deusald.deusaldunitytools.secureplayerprefs": "4.2.0",
+        "com.deusald.deusaldunitytools.tweens": "4.2.0"
+      }
+    },
+    "com.deusald.deusaldunitytools.audio": {
+      "version": "file:com.deusald.deusaldunitytools.audio",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.deusald.deusaldunitytools.pooling": "4.2.0",
+        "com.unity.modules.audio": "1.0.0"
       }
     },
     "com.deusald.deusaldunitytools.extensions": {

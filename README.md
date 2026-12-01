@@ -46,8 +46,8 @@ Add the OpenUPM scoped registry for `com.deusald` once, then add the meta-packag
   }
 ],
 "dependencies": {
-  "com.deusald.deusaldunitytools.tweens": "4.1.0",
-  "com.deusald.deusaldunitytools.extensions": "4.1.0"
+  "com.deusald.deusaldunitytools.tweens": "4.2.0",
+  "com.deusald.deusaldunitytools.extensions": "4.2.0"
 }
 ```
 
