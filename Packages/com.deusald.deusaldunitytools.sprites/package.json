@@ -1,7 +1,7 @@
 {
   "name": "com.deusald.deusaldunitytools.sprites",
   "displayName": "Deusald Unity Tools - Sprites",
-  "version": "4.5.1",
+  "version": "4.6.0",
   "description": "Late binding of sprite atlases loaded with Addressables: answers SpriteAtlasManager requests, queues early ones and joins loads in progress. Requires UniTask and Addressables.",
   "documentationUrl": "https://github.com/Deusald/DeusaldUnityTools",
   "changelogUrl": "https://github.com/Deusald/DeusaldUnityTools/blob/main/CHANGELOG.md",
