@@ -48,7 +48,7 @@ namespace DeusaldUnityTools
         {
             Color color = VisualElementColorUtils.GetBackgroundColor(Component!);
             color.a                         = value;
-            Component.style.backgroundColor = color;
+            Component!.style.backgroundColor = color;
         }
     }
 

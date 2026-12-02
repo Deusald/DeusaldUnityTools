@@ -72,7 +72,7 @@ namespace DeusaldUnityTools
         /// <summary>The fill mode defines how the Tween will behave before the Tween has started and after the Tween has ended. When the fill mode is not set, the fill mode will be set to Backward.</summary>
         public FillMode FillMode { get; set; } = FillMode.Backwards;
 
-        /// <summary>The animation curve defines how the Tween will animate. The animation curve can be used to create custom ease types. When the animation curve is not set, the Tween will animate, according to the Ease Type.</summary>
+        /// <summary>The animation curve defines how the Tween will animate. The animation curve can be used to create custom ease types. When the animation curve is not set or has no keys, the Tween will animate, according to the Ease Type.</summary>
         public AnimationCurve? AnimationCurve { get; set; }
 
         /// <summary>The "don't invoke when destroyed option" defines whether the Tween should invoke the delegates when the component is no longer present in the scene. When not set, all delegates will be invoked even when the component is destroyed.</summary>
@@ -80,8 +80,15 @@ namespace DeusaldUnityTools
         
         internal bool IsDecommissioned { get; set; }
 
+        /// <summary>Whether the Tween is still running or waiting to run: false once it has ended, been completed or been canceled.</summary>
+        public bool IsActive => !IsDecommissioned;
+
         /// <summary>The cancel method will cancel the Tween. When the Tween is canceled, the OnCancel and OnFinally delegates will be invoked.</summary>
         public abstract void Cancel();
+
+        /// <summary>The complete method will jump the Tween to its end, apply the end value and invoke the OnEnd and OnFinally delegates. Loops and
+        /// ping pong are not played out: the Tween ends where a single forward pass would end.</summary>
+        public abstract void Complete();
 
         /// <summary>The await decommission method will return an enumerator that will await the decommission of the Tween. This can be used in coroutines to wait for the Tween to finish or be canceled.</summary>
         public abstract IEnumerator AwaitDecommission();
@@ -97,10 +104,26 @@ namespace DeusaldUnityTools
     public abstract class Tween<TComponent, TData> : Tween where TComponent : class
     {
         /// <summary>The "From" value defines the starting value of the Tween. When the "From" value is not set, the Tween will use the current value of the property.</summary>
-        public TData? From { get; set; }
+        public TData? From
+        {
+            get => _FromValue;
+            set
+            {
+                _FromValue = value;
+                _HasFrom   = value is not null;
+            }
+        }
 
         /// <summary>The "To" value defines the end value of the Tween. When the to value is not set, the Tween will use the current value of the property.</summary>
-        public TData? To { get; set; }
+        public TData? To
+        {
+            get => _ToValue;
+            set
+            {
+                _ToValue = value;
+                _HasTo   = value is not null;
+            }
+        }
 
         /// <summary>The "On Add" delegate will be invoked when the Tween has been added to a GameObject.</summary>
         public Action<Tween>? OnAdd { get; set; }
@@ -123,7 +146,14 @@ namespace DeusaldUnityTools
         /// <summary>Component that will be evaluated under Tween. If null, then all Updates should be performed using the "On Update" callback.</summary>
         public TComponent? Component { get; set; }
 
+        // Whether From and To were given: for value types an unset value can't be told apart from a set default one
+        private TData? _FromValue;
+        private TData? _ToValue;
+        private bool   _HasFrom;
+        private bool   _HasTo;
+
         private bool                  _WithComponent;
+        private bool                  _IsStarted;
         private bool                  _OnStartTriggered;
         private float?                _HaltTime;
         private int?                  _Loops;
@@ -139,6 +169,9 @@ namespace DeusaldUnityTools
         protected abstract TData Lerp(TData from, TData to, float time);
         protected abstract void  ApplyToComponent(TData value);
 
+        /// <summary>Runs right before the Tween reads the current value of its component: when it is added and again when it actually starts.</summary>
+        protected virtual void OnBeforeCapture() { }
+
         private bool IsComponentMissing()
         {
             // Unity Objects overload == to detect destroyed instances, plain classes (e.g. VisualElement) use reference null check.
@@ -150,22 +183,21 @@ namespace DeusaldUnityTools
             Duration         = Duration > 0 ? Duration : 0.00001f;
             IsDecommissioned = false;
 
+            _IsStarted        = true;
             _OnStartTriggered = false;
             _HaltTime         = Delay;
             _Loops            = IsInfinite ? -1 : Loops;
             _Time             = Offset ?? 0f;
             _IsForwards       = true;
             _DidReachEnd      = false;
-            _EaseFunction     = AnimationCurve != null ? new AnimationCurve(AnimationCurve.keys).Evaluate : EaseFunctions.GetFunction(EaseType);
-            _InitialValue     = CurrentFromComponent();
-            _From             = From ?? _InitialValue;
-            _To               = To ?? _InitialValue;
+            _EaseFunction     = AnimationCurve is { length: > 0 } ? new AnimationCurve(AnimationCurve.keys).Evaluate : EaseFunctions.GetFunction(EaseType);
+            CaptureValues();
 
             OnAdd?.Invoke(this);
 
             if (FillMode is not (FillMode.Both or FillMode.Forwards)) return;
-            ApplyToComponent(_From);
-            OnUpdate?.Invoke(this, _From);
+            ApplyToComponent(_From!);
+            OnUpdate?.Invoke(this, _From!);
         }
 
         internal override void Update()
@@ -187,11 +219,7 @@ namespace DeusaldUnityTools
                 else return;
             }
 
-            if (!_OnStartTriggered)
-            {
-                OnStart?.Invoke(this);
-                _OnStartTriggered = true;
-            }
+            if (!_OnStartTriggered) TriggerStart();
 
             _Time += _IsForwards ? deltaTime : -deltaTime;
 
@@ -243,6 +271,46 @@ namespace DeusaldUnityTools
                 OnFinally?.Invoke(this);
                 IsDecommissioned = true;
             }
+        }
+
+        /// <summary>The complete method will jump the Tween to its end, apply the end value and invoke the OnEnd and OnFinally delegates. Loops and
+        /// ping pong are not played out: the Tween ends where a single forward pass would end.</summary>
+        public override void Complete()
+        {
+            if (IsDecommissioned) return;
+
+            if (_WithComponent && IsComponentMissing())
+            {
+                Cancel();
+                return;
+            }
+
+            if (!_IsStarted) Start();
+            if (!_OnStartTriggered) TriggerStart();
+
+            TData value = FillMode is FillMode.Forwards or FillMode.None ? _InitialValue! : Lerp(_From!, _To!, _EaseFunction!(1f));
+            ApplyToComponent(value);
+            OnUpdate?.Invoke(this, value);
+            OnEnd?.Invoke(this);
+            OnFinally?.Invoke(this);
+            IsDecommissioned = true;
+        }
+
+        // The values are read again once the delay is over, so a Tween that waits (a delay, or a later place in a sequence) starts from where its
+        // component is at that moment, not from where it was when the Tween was added.
+        private void TriggerStart()
+        {
+            CaptureValues();
+            OnStart?.Invoke(this);
+            _OnStartTriggered = true;
+        }
+
+        private void CaptureValues()
+        {
+            OnBeforeCapture();
+            _InitialValue = CurrentFromComponent();
+            _From         = _HasFrom ? _FromValue : _InitialValue;
+            _To           = _HasTo ? _ToValue : _InitialValue;
         }
 
         /// <summary>The cancel method will cancel the Tween. When the Tween is cancelled, the OnCancel and OnFinally delegates will be invoked.</summary>
@@ -388,8 +456,8 @@ namespace DeusaldUnityTools
             return this;
         }
 
-        /// <summary>The animation curve defines how the Tween will animate. The animation curve can be used to create custom ease types. When the animation curve is not set, the Tween will animate, according to the Ease Type.</summary>
-        public Tween<TComponent, TData> SetAnimationCurve(AnimationCurve animationCurve)
+        /// <summary>The animation curve defines how the Tween will animate. The animation curve can be used to create custom ease types. When the animation curve is not set or has no keys, the Tween will animate, according to the Ease Type.</summary>
+        public Tween<TComponent, TData> SetAnimationCurve(AnimationCurve? animationCurve)
         {
             AnimationCurve = animationCurve;
             return this;

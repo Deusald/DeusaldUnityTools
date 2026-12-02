@@ -35,7 +35,7 @@ namespace DeusaldUnityTools
     {
         protected override Vector3 CurrentFromComponent()
         {
-            return Component!.lossyScale;
+            return Component!.localScale;
         }
 
         protected override Vector3 Lerp(Vector3 from, Vector3 to, float time)

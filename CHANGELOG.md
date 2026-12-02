@@ -9,6 +9,26 @@ release a version without one.
 
 ## [Unreleased]
 
+### Added
+
+- **Tweens** (`com.deusald.deusaldunitytools.tweens`): shake tweens for a transform's local position, rotation and
+  scale (`TweenShakeLocalPosition`, `TweenShakeLocalRotation`, `TweenShakeLocalScale`) with strength, vibrato,
+  randomness and fade out; they return to the starting value when they end.
+- **Tweens**: `Complete()` on tweens and sequences jumps them to their end, applying the end values and invoking the
+  end callbacks; `IsActive` tells whether a tween or sequence is still running or waiting to run.
+
+### Fixed
+
+- **Tweens**: a tween of a value type (a position, rotation, scale, color or number) that was only given its target
+  started from that type's default (zero, or an invalid rotation) instead of the current value of its component; an
+  unset start or end value now always means the current value.
+- **Tweens**: a tween that waits before it starts (a delay, or an inserted or later appended place in a sequence) reads
+  the starting value of its component when it actually starts, not when it was added, so chained tweens of the same
+  value continue from each other.
+- **Tweens**: `LocalScaleTween` started from the world (lossy) scale instead of the local scale.
+- **Tweens**: an animation curve without keys froze the tween at its start value, because it evaluates to zero
+  everywhere; such a curve is now ignored and the tween eases with its ease type, as when no curve is set.
+
 ## [4.4.0] - 2026-12-02
 
 ### Added

@@ -10,8 +10,11 @@ namespace DeusaldUnityTools
     [PublicAPI]
     public class TweenSequence
     {
-        internal ITweenEngine TweenEngine      { get; set; }
+        internal ITweenEngine TweenEngine      { get; set; } = null!;
         internal bool         IsDecommissioned { get; set; }
+
+        /// <summary>Whether the Tween Sequence is still running or waiting to run: false once it has ended, been completed or been canceled.</summary>
+        public bool IsActive => !IsDecommissioned;
 
         private int _CurrentTweenLevel = -1;
 
@@ -108,6 +111,30 @@ namespace DeusaldUnityTools
             if (_Tweens.Count == 0) Append(tween);
             else _Tweens[^1].Add(tween);
             return this;
+        }
+
+        /// <summary>The complete method will jump the Tween Sequence to its end: every tween that hasn't finished is completed, the appended ones in
+        /// their order and the inserted ones by their time, so callbacks are invoked and the last values are applied.</summary>
+        public void Complete()
+        {
+            if (IsDecommissioned) return;
+            IsDecommissioned = true;
+
+            for (int x = Math.Max(_CurrentTweenLevel, 0); x < _Tweens.Count; ++x)
+            {
+                foreach (Tween tween in _Tweens[x]) tween.Complete();
+            }
+
+            foreach (KeyValuePair<float, List<Tween>> pair in _InsertedTweens.OrderBy(p => p.Key))
+            {
+                foreach (Tween tween in pair.Value) tween.Complete();
+            }
+
+            // What is left are the timers that would have released the inserted tweens
+            foreach (Tween tween in _AllInsertedTweens)
+            {
+                if (tween.IsActive) tween.Cancel();
+            }
         }
 
         public void Cancel()
