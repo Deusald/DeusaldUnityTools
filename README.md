@@ -54,8 +54,8 @@ Add the OpenUPM scoped registry once, then add the meta-package or just the modu
   }
 ],
 "dependencies": {
-  "com.deusald.deusaldunitytools.tweens": "4.3.0",
-  "com.deusald.deusaldunitytools.extensions": "4.3.0"
+  "com.deusald.deusaldunitytools.tweens": "4.4.0",
+  "com.deusald.deusaldunitytools.extensions": "4.4.0"
 }
 ```
 
@@ -96,7 +96,7 @@ UniTask yourself before a module that needs it.
 | `com.deusald.deusaldunitytools.secureplayerprefs` | `DeusaldUnityTools.SecurePlayerPrefs`       | [Encrypted PlayerPrefs](#secure-player-prefs)                             |
 | `com.deusald.deusaldunitytools.mobile`            | `DeusaldUnityTools.Mobile`                  | [Android/iOS tools, Haptic, Game Center Auth](#mobile) + native plugins   |
 | `com.deusald.deusaldunitytools.fpscounter`        | `DeusaldUnityTools.FpsCounter`              | [Fps Counter](#fps-counter)                                               |
-| `com.deusald.deusaldunitytools.inspector`         | `DeusaldUnityTools.Inspector` (+ `.Editor`) | [`[Button]` and `[ShowInInspector]`](#inspector)                          |
+| `com.deusald.deusaldunitytools.inspector`         | `DeusaldUnityTools.Inspector` (+ `.Editor`) | [`[Button]`, `[ShowInInspector]`, searchable enums](#inspector)           |
 | `com.deusald.deusaldunitytools.sceneautoloader`   | `DeusaldUnityTools.SceneAutoLoader.Editor`  | [Scene Autoloader](#scene-autoloader) (editor only)                       |
 | `com.deusald.deusaldunitytools.localpackages`     | `DeusaldUnityTools.LocalPackages.Editor`    | [Local Packages](#local-packages) (editor only)                           |
 
@@ -770,6 +770,13 @@ public class Example : MonoBehaviour
 - Editable types: `int`, `float`, `bool`, `string`, enums, `Vector2`, `Vector3`. Other types show only their type name.
 - Values refresh when the inspector repaints (on mouse move or selection change), not every frame.
 - The values are not serialized, so they are not saved, are not covered by Undo, and reset on domain reload.
+
+### Searchable enums
+
+Every enum field with 16 or more values (`SearchableEnumDrawer.SEARCHABLE_THRESHOLD`) is drawn as a dropdown with a
+search box instead of Unity's long popup, in any inspector, with no attribute needed. Smaller enums keep the standard
+popup and `[Flags]` enums the standard mask field. A more specific property drawer for an enum type still takes
+precedence.
 
 ---
 
