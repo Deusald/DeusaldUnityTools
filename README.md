@@ -500,7 +500,7 @@ public class OptionsManager : GeneratedOptionsManager
   After that every change is saved, at most one save at a time and only when `CanSaveNow` allows it, and when the
   app is paused.
 - Options are saved in `PlayerPrefs` (`Options.<id>`) until you override `LoadOptionsAsync` and `SaveOptionsAsync`,
-  e.g. to keep them in the cloud.
+  e.g. to keep them in the cloud. Override `PlayerPrefsPrefix` to change the `Options.` start of the keys.
 - `CurrentPlatform` comes from the build target, so in the editor it follows the active build target. Options for
   other platforms are not loaded, saved or reset.
 - For an options screen: `ResetSectionToDefault`, `ResetAllToDefault`, `TriggerButton`, `Localize`,

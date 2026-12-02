@@ -35,8 +35,7 @@ namespace DeusaldUnityTools
     [PublicAPI]
     public abstract class OptionsManagerBase : MonoBehaviour, IOptionsManagerBase
     {
-        [SerializeField] private OptionsPanel[] _OptionsPanels     = Array.Empty<OptionsPanel>();
-        [SerializeField] private string         _PlayerPrefsPrefix = "Options.";
+        [SerializeField] private OptionsPanel[] _OptionsPanels = Array.Empty<OptionsPanel>();
 
         public IReadOnlyList<OptionsPanel> Panels   => _OptionsPanels;
         public bool                        IsLoaded { get; private set; }
@@ -50,6 +49,9 @@ namespace DeusaldUnityTools
 
         // Override to hold saving back, e.g. while the player is touching the screen
         protected virtual bool CanSaveNow => true;
+
+        // Start of the PlayerPrefs keys of the options. Changing it loses the options saved under the old keys, so it is set in code, not in the inspector
+        protected virtual string PlayerPrefsPrefix => "Options.";
 
         private Dictionary<string, OptionData>? _Options;
         private bool                            _ListenForOptionChanges;
@@ -189,7 +191,7 @@ namespace DeusaldUnityTools
             Dictionary<string, object> result = new();
             foreach (OptionData option in Options.Values)
             {
-                string key = _PlayerPrefsPrefix + option.OptionId;
+                string key = PlayerPrefsPrefix + option.OptionId;
                 if (!IsAvailable(option) || !PlayerPrefs.HasKey(key)) continue;
 
                 switch (option)
@@ -207,7 +209,7 @@ namespace DeusaldUnityTools
         {
             foreach (KeyValuePair<string, object> pair in options)
             {
-                string key = _PlayerPrefsPrefix + pair.Key;
+                string key = PlayerPrefsPrefix + pair.Key;
                 switch (pair.Value)
                 {
                     case bool boolValue:     PlayerPrefs.SetInt(key, boolValue ? 1 : 0); break;

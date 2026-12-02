@@ -17,6 +17,13 @@ release a version without one.
 - **Tweens**: `Complete()` on tweens and sequences jumps them to their end, applying the end values and invoking the
   end callbacks; `IsActive` tells whether a tween or sequence is still running or waiting to run.
 
+### Changed
+
+- **Options** (`com.deusald.deusaldunitytools.options`): the PlayerPrefs key prefix moved from the inspector field
+  `Player Prefs Prefix` to the overridable `PlayerPrefsPrefix` property, so it can't be changed by accident and lose
+  the saved options. The default is still `Options.`; a manager that set another prefix in the inspector must now
+  override the property.
+
 ### Fixed
 
 - **Tweens**: a tween of a value type (a position, rotation, scale, color or number) that was only given its target
