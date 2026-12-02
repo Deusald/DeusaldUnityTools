@@ -54,8 +54,8 @@ Add the OpenUPM scoped registry once, then add the meta-package or just the modu
   }
 ],
 "dependencies": {
-  "com.deusald.deusaldunitytools.tweens": "4.5.1",
-  "com.deusald.deusaldunitytools.extensions": "4.5.1"
+  "com.deusald.deusaldunitytools.tweens": "4.6.0",
+  "com.deusald.deusaldunitytools.extensions": "4.6.0"
 }
 ```
 
@@ -96,7 +96,7 @@ UniTask yourself before a module that needs it.
 | `com.deusald.deusaldunitytools.secureplayerprefs` | `DeusaldUnityTools.SecurePlayerPrefs`       | [Encrypted PlayerPrefs](#secure-player-prefs)                             |
 | `com.deusald.deusaldunitytools.mobile`            | `DeusaldUnityTools.Mobile`                  | [Android/iOS tools, Haptic, Game Center Auth](#mobile) + native plugins   |
 | `com.deusald.deusaldunitytools.fpscounter`        | `DeusaldUnityTools.FpsCounter`              | [Fps Counter](#fps-counter)                                               |
-| `com.deusald.deusaldunitytools.inspector`         | `DeusaldUnityTools.Inspector` (+ `.Editor`) | [`[Button]`, `[ShowInInspector]`, searchable enums](#inspector)           |
+| `com.deusald.deusaldunitytools.inspector`         | `DeusaldUnityTools.Inspector` (+ `.Editor`) | [`[Button]`, `[ShowInInspector]`, `[Vector2Range]`, enums](#inspector)    |
 | `com.deusald.deusaldunitytools.sceneautoloader`   | `DeusaldUnityTools.SceneAutoLoader.Editor`  | [Scene Autoloader](#scene-autoloader) (editor only)                       |
 | `com.deusald.deusaldunitytools.localpackages`     | `DeusaldUnityTools.LocalPackages.Editor`    | [Local Packages](#local-packages) (editor only)                           |
 
@@ -794,6 +794,19 @@ public class Example : MonoBehaviour
 - Editable types: `int`, `float`, `bool`, `string`, enums, `Vector2`, `Vector3`. Other types show only their type name.
 - Values refresh when the inspector repaints (on mouse move or selection change), not every frame.
 - The values are not serialized, so they are not saved, are not covered by Undo, and reset on domain reload.
+
+### `[Vector2Range]`
+
+Draws a `Vector2` field as two sliders, one for each axis, both kept between the given min and max. Works in any
+inspector, also on fields of serializable structs and in arrays.
+
+```csharp
+public class Example : MonoBehaviour
+{
+    [Vector2Range(0f, 1f)]
+    [SerializeField] private Vector2 _Pivot;  // drawn as "Pivot X" and "Pivot Y" sliders
+}
+```
 
 ### Searchable enums
 

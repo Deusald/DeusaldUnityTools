@@ -9,6 +9,13 @@ release a version without one.
 
 ## [Unreleased]
 
+## [4.6.0] - 2026-12-02
+
+### Added
+
+- **Inspector** (`com.deusald.deusaldunitytools.inspector`): `[Vector2Range(min, max)]` draws a `Vector2` field as one
+  slider for each axis, both kept between min and max, in IMGUI and UI Toolkit inspectors.
+
 ## [4.5.1] - 2026-12-02
 
 ### Fixed
@@ -115,7 +122,8 @@ release a version without one.
   are unchanged. If your assembly definitions referenced `DeusaldUnityTools` or `DeusaldUnityToolsEditor`, reference the
   assemblies of the modules you use instead.
 
-[Unreleased]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.5.1...HEAD
+[Unreleased]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.6.0...HEAD
+[4.6.0]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.5.1...v4.6.0
 [4.5.1]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.5.0...v4.5.1
 [4.5.0]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.4.0...v4.5.0
 [4.4.0]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.3.0...v4.4.0
