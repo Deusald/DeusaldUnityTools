@@ -54,8 +54,8 @@ Add the OpenUPM scoped registry once, then add the meta-package or just the modu
   }
 ],
 "dependencies": {
-  "com.deusald.deusaldunitytools.tweens": "4.5.0",
-  "com.deusald.deusaldunitytools.extensions": "4.5.0"
+  "com.deusald.deusaldunitytools.tweens": "4.5.1",
+  "com.deusald.deusaldunitytools.extensions": "4.5.1"
 }
 ```
 

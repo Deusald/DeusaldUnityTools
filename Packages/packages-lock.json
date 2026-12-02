@@ -11,20 +11,20 @@
       "depth": 0,
       "source": "embedded",
       "dependencies": {
-        "com.deusald.deusaldunitytools.audio": "4.5.0",
-        "com.deusald.deusaldunitytools.camerashake": "4.5.0",
-        "com.deusald.deusaldunitytools.extensions": "4.5.0",
-        "com.deusald.deusaldunitytools.fpscounter": "4.5.0",
-        "com.deusald.deusaldunitytools.inspector": "4.5.0",
-        "com.deusald.deusaldunitytools.loading": "4.5.0",
-        "com.deusald.deusaldunitytools.localpackages": "4.5.0",
-        "com.deusald.deusaldunitytools.mobile": "4.5.0",
-        "com.deusald.deusaldunitytools.options": "4.5.0",
-        "com.deusald.deusaldunitytools.pooling": "4.5.0",
-        "com.deusald.deusaldunitytools.sceneautoloader": "4.5.0",
-        "com.deusald.deusaldunitytools.secureplayerprefs": "4.5.0",
-        "com.deusald.deusaldunitytools.sprites": "4.5.0",
-        "com.deusald.deusaldunitytools.tweens": "4.5.0"
+        "com.deusald.deusaldunitytools.audio": "4.5.1",
+        "com.deusald.deusaldunitytools.camerashake": "4.5.1",
+        "com.deusald.deusaldunitytools.extensions": "4.5.1",
+        "com.deusald.deusaldunitytools.fpscounter": "4.5.1",
+        "com.deusald.deusaldunitytools.inspector": "4.5.1",
+        "com.deusald.deusaldunitytools.loading": "4.5.1",
+        "com.deusald.deusaldunitytools.localpackages": "4.5.1",
+        "com.deusald.deusaldunitytools.mobile": "4.5.1",
+        "com.deusald.deusaldunitytools.options": "4.5.1",
+        "com.deusald.deusaldunitytools.pooling": "4.5.1",
+        "com.deusald.deusaldunitytools.sceneautoloader": "4.5.1",
+        "com.deusald.deusaldunitytools.secureplayerprefs": "4.5.1",
+        "com.deusald.deusaldunitytools.sprites": "4.5.1",
+        "com.deusald.deusaldunitytools.tweens": "4.5.1"
       }
     },
     "com.deusald.deusaldunitytools.audio": {
@@ -33,7 +33,7 @@
       "source": "embedded",
       "dependencies": {
         "com.cysharp.unitask": "2.5.11",
-        "com.deusald.deusaldunitytools.pooling": "4.5.0",
+        "com.deusald.deusaldunitytools.pooling": "4.5.1",
         "com.unity.modules.audio": "1.0.0"
       }
     },

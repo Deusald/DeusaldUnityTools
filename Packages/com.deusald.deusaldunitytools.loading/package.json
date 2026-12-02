@@ -1,7 +1,7 @@
 {
   "name": "com.deusald.deusaldunitytools.loading",
   "displayName": "Deusald Unity Tools - Loading",
-  "version": "4.5.0",
+  "version": "4.5.1",
   "description": "Staged loading of game contexts (your own enum): unload and load tasks and actions per stage, progress and completion events. Requires UniTask.",
   "documentationUrl": "https://github.com/Deusald/DeusaldUnityTools",
   "changelogUrl": "https://github.com/Deusald/DeusaldUnityTools/blob/main/CHANGELOG.md",
