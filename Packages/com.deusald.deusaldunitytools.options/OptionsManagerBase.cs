@@ -50,9 +50,6 @@ namespace DeusaldUnityTools
         // Override to hold saving back, e.g. while the player is touching the screen
         protected virtual bool CanSaveNow => true;
 
-        // Start of the PlayerPrefs keys of the options. Changing it loses the options saved under the old keys, so it is set in code, not in the inspector
-        protected virtual string PlayerPrefsPrefix => "Options.";
-
         private Dictionary<string, OptionData>? _Options;
         private bool                            _ListenForOptionChanges;
         private bool                            _SaveRequested;
@@ -185,42 +182,23 @@ namespace DeusaldUnityTools
             if (_ListenForOptionChanges) _SaveRequested = true;
         }
 
-        // Override both to store the options elsewhere, e.g. in the cloud. Values are bool, int or string
-        protected virtual UniTask<Dictionary<string, object>> LoadOptionsAsync()
+        // The options that hold a value on the current platform: the ones LoadOptionsAsync can return and SaveOptionsAsync gets
+        protected IEnumerable<OptionData> StoredOptions
         {
-            Dictionary<string, object> result = new();
-            foreach (OptionData option in Options.Values)
+            get
             {
-                string key = PlayerPrefsPrefix + option.OptionId;
-                if (!IsAvailable(option) || !PlayerPrefs.HasKey(key)) continue;
-
-                switch (option)
+                foreach (OptionData option in Options.Values)
                 {
-                    case BoolOptionData:   result[option.OptionId] = PlayerPrefs.GetInt(key) != 0; break;
-                    case IntOptionData:    result[option.OptionId] = PlayerPrefs.GetInt(key); break;
-                    case StringOptionData: result[option.OptionId] = PlayerPrefs.GetString(key); break;
+                    if (IsAvailable(option) && option.StoredType != typeof(void)) yield return option;
                 }
             }
-
-            return UniTask.FromResult(result);
         }
 
-        protected virtual UniTask SaveOptionsAsync(Dictionary<string, object> options)
-        {
-            foreach (KeyValuePair<string, object> pair in options)
-            {
-                string key = PlayerPrefsPrefix + pair.Key;
-                switch (pair.Value)
-                {
-                    case bool boolValue:     PlayerPrefs.SetInt(key, boolValue ? 1 : 0); break;
-                    case int intValue:       PlayerPrefs.SetInt(key, intValue); break;
-                    case string stringValue: PlayerPrefs.SetString(key, stringValue); break;
-                }
-            }
-
-            PlayerPrefs.Save();
-            return UniTask.CompletedTask;
-        }
+        // Where the options are kept is up to the project (PlayerPrefs, a save file, the cloud), as not every platform has PlayerPrefs.
+        // Load returns the saved values by option id - bool, int or string, as StoredType says - and leaves out the options never saved,
+        // which then get their default. Save gets the value of every stored option.
+        protected abstract UniTask<Dictionary<string, object>> LoadOptionsAsync();
+        protected abstract UniTask                             SaveOptionsAsync(Dictionary<string, object> options);
 
         private async UniTaskVoid LoadAsync()
         {

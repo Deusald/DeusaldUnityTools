@@ -493,14 +493,19 @@ public class OptionsManager : GeneratedOptionsManager
     }
 
     public override string Localize(string key) => _Localization.Get(key);
+
+    protected override UniTask<Dictionary<string, object>> LoadOptionsAsync()                                 => _SaveFile.LoadOptionsAsync(StoredOptions);
+    protected override UniTask                             SaveOptionsAsync(Dictionary<string, object> options) => _SaveFile.SaveOptionsAsync(options);
 }
 ```
 
 - On `Start` the options are loaded, options without a saved value get their default, and `OptionsLoaded` fires.
   After that every change is saved, at most one save at a time and only when `CanSaveNow` allows it, and when the
   app is paused.
-- Options are saved in `PlayerPrefs` (`Options.<id>`) until you override `LoadOptionsAsync` and `SaveOptionsAsync`,
-  e.g. to keep them in the cloud. Override `PlayerPrefsPrefix` to change the `Options.` start of the keys.
+- Where the options are kept is up to the project, since not every platform has `PlayerPrefs`: implement
+  `LoadOptionsAsync` and `SaveOptionsAsync`. Load returns the saved values by option id (`bool`, `int` or `string`, as
+  the option's `StoredType` says) and leaves out options never saved, which then get their default. Save gets the
+  value of every stored option. `StoredOptions` lists the options that hold a value on the current platform.
 - `CurrentPlatform` comes from the build target, so in the editor it follows the active build target. Options for
   other platforms are not loaded, saved or reset.
 - For an options screen: `ResetSectionToDefault`, `ResetAllToDefault`, `TriggerButton`, `Localize`,

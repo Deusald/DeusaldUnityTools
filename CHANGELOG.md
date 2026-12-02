@@ -19,10 +19,11 @@ release a version without one.
 
 ### Changed
 
-- **Options** (`com.deusald.deusaldunitytools.options`): the PlayerPrefs key prefix moved from the inspector field
-  `Player Prefs Prefix` to the overridable `PlayerPrefsPrefix` property, so it can't be changed by accident and lose
-  the saved options. The default is still `Options.`; a manager that set another prefix in the inspector must now
-  override the property.
+- **Options** (`com.deusald.deusaldunitytools.options`): **breaking** - the options are no longer saved in
+  `PlayerPrefs` by default, as not every platform has them. `LoadOptionsAsync` and `SaveOptionsAsync` are now
+  abstract, so every manager decides where its options are kept; the new `StoredOptions` lists the options that hold a
+  value. The `Player Prefs Prefix` inspector field is gone with the `PlayerPrefs` storage. To keep the old behaviour,
+  implement both methods with `PlayerPrefs` and the `Options.` key prefix.
 
 ### Fixed
 
