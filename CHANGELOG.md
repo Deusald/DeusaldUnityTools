@@ -9,6 +9,8 @@ release a version without one.
 
 ## [Unreleased]
 
+## [4.5.0] - 2026-12-02
+
 ### Added
 
 - **Tweens** (`com.deusald.deusaldunitytools.tweens`): shake tweens for a transform's local position, rotation and
@@ -106,7 +108,8 @@ release a version without one.
   are unchanged. If your assembly definitions referenced `DeusaldUnityTools` or `DeusaldUnityToolsEditor`, reference the
   assemblies of the modules you use instead.
 
-[Unreleased]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.4.0...HEAD
+[Unreleased]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.5.0...HEAD
+[4.5.0]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.4.0...v4.5.0
 [4.4.0]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.2.0...v4.3.0
 [4.2.0]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.1.0...v4.2.0

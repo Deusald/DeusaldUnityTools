@@ -54,8 +54,8 @@ Add the OpenUPM scoped registry once, then add the meta-package or just the modu
   }
 ],
 "dependencies": {
-  "com.deusald.deusaldunitytools.tweens": "4.4.0",
-  "com.deusald.deusaldunitytools.extensions": "4.4.0"
+  "com.deusald.deusaldunitytools.tweens": "4.5.0",
+  "com.deusald.deusaldunitytools.extensions": "4.5.0"
 }
 ```
 
@@ -144,6 +144,9 @@ await tween.AwaitDecommissionAsync();   // Awaitable
 yield return tween.AwaitDecommission(); // or in a coroutine
 ```
 
+`Complete()` jumps a tween to its end: the end value is applied and the end callbacks are invoked. Loops and ping-pong
+are not played out. `IsActive` tells whether a tween is still running or waiting to run.
+
 A tween whose target component is destroyed cancels itself.
 
 ### Options
@@ -207,7 +210,8 @@ _TweenEngine.RunSequence(sequence);
 await sequence.AwaitDecommissionAsync();
 ```
 
-`Cancel()` cancels the sequence and the tweens it is currently running.
+`Cancel()` cancels the sequence and the tweens it is currently running. `Complete()` completes every tween it has not
+finished yet, in order, and `IsActive` tells whether the sequence is still running.
 
 ### Available tweens
 
@@ -222,6 +226,21 @@ Every tween has a class (e.g. `PositionXTween`) and an extension method with `(f
 | `SpriteRenderer` | `TweenSpriteRendererColor`, `TweenSpriteRendererAlpha`                                                                                 |
 | `Light`          | `TweenLightColor`, `TweenLightIntensity`, `TweenLightRange`, `TweenLightSpotAngle`                                                     |
 | `AudioSource`    | `TweenAudioSourceVolume`, `TweenAudioSourcePitch`, `TweenAudioSourcePan`, `TweenAudioSourceSpatialBlend`, `TweenAudioSourceReverbZoneMix`, `TweenAudioSourcePriority` |
+
+### Shake tweens
+
+`TweenShakeLocalPosition`, `TweenShakeLocalRotation` and `TweenShakeLocalScale` shake a transform around the value it
+has when the shake starts, and return it there at the end:
+
+```csharp
+// duration, strength (float or per-axis Vector3), vibrato, randomness, fadeOut
+_TweenEngine.RunTween(_Target.TweenShakeLocalPosition(0.5f, 0.2f, vibrato: 20, randomness: 90f, fadeOut: true));
+```
+
+- `vibrato` is the number of shakes per second, `randomness` (0 to 180 degrees) how far each shake strays from going
+  straight back, and `fadeOut` makes the shakes weaker towards the end.
+- The tweened value is the progress of the shake (0 to 1), so `SetEase` and `SetAnimationCurve` shape how it runs
+  through its moves.
 
 ### Value tweens
 
