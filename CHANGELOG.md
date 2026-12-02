@@ -9,6 +9,13 @@ release a version without one.
 
 ## [Unreleased]
 
+## [4.5.1] - 2026-12-02
+
+### Fixed
+
+- **Inspector**: picking a value in the searchable enum dropdown set the wrong value, or none, in newer Unity
+  versions, which give every dropdown item their own id; the picked value is now found by its name.
+
 ## [4.5.0] - 2026-12-02
 
 ### Added
@@ -108,7 +115,8 @@ release a version without one.
   are unchanged. If your assembly definitions referenced `DeusaldUnityTools` or `DeusaldUnityToolsEditor`, reference the
   assemblies of the modules you use instead.
 
-[Unreleased]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.5.0...HEAD
+[Unreleased]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.5.1...HEAD
+[4.5.1]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.5.0...v4.5.1
 [4.5.0]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.4.0...v4.5.0
 [4.4.0]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/Deusald/DeusaldUnityTools/compare/v4.2.0...v4.3.0

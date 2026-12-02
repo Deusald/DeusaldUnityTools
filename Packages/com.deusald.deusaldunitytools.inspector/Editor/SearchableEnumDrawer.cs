@@ -124,13 +124,15 @@ namespace DeusaldUnityTools
         protected override AdvancedDropdownItem BuildRoot()
         {
             AdvancedDropdownItem root = new(_Title);
-            for (int x = 0; x < _DisplayNames.Length; ++x) root.AddChild(new AdvancedDropdownItem(_DisplayNames[x]) { id = x });
+            for (int x = 0; x < _DisplayNames.Length; ++x) root.AddChild(new AdvancedDropdownItem(_DisplayNames[x]));
             return root;
         }
 
         protected override void ItemSelected(AdvancedDropdownItem item)
         {
-            _OnSelected(item.id);
+            // AddChild gives every item its own id in newer Unity versions, so the picked value is found by its name
+            int index = Array.IndexOf(_DisplayNames, item.name);
+            if (index >= 0) _OnSelected(index);
         }
     }
 }
